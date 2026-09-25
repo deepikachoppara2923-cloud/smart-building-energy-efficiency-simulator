@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Building Scenario",
+  "description": "Standardized data structure for a building energy-efficiency simulation scenario.",
+  "type": "object",
+  "additionalProperties": false,
+
+  "required": [
+    "building_id",
+    "building_type",
+    "geometry",
+    "occupancy",
+    "operating_schedule",
+    "envelope",
+    "climate",
+    "lighting",
+    "hvac",
+    "equipment"
+  ],
+
+  "properties": {
+    "building_id": {
+      "type": "string",
+      "description": "Unique identifier for the building scenario."
+    },
+
+    "building_type": {
+      "type": "string",
+      "description": "Category or use type of the building."
+    },
+
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "floor_area_sqft",
+        "number_of_floors"
+      ],
+      "properties": {
+        "floor_area_sqft": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Total conditioned floor area in square feet."
+        },
+        "building_length_ft": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Approximate building length in feet."
+        },
+            "building_width_ft": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Approximate building width in feet."
+        },
+        "number_of_floors": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of above-grade floors."
+        }
+      }
+    },
+
+    "occupancy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maximum_occupants",
+        "typical_occupants"
+      ],
+      "properties": {
+        "maximum_occupants": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Maximum expected building occupancy."
+        },
+        "typical_occupants": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Typical number of occupants during occupied periods."
+        }
+      }
+    },
+
+    "operating_schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "days_per_week",
+        "start_time",
+        "end_time"
+      ],
+      "properties": {
+        "days_per_week": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7,
+          "description": "Typical number of operating days per week."
+        },
+        "start_time": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "description": "Typical daily operating start time in HH:MM 24-hour format."
+        },
+        "end_time": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "description": "Typical daily operating end time in HH:MM 24-hour format."
+        }
+      }
+    },
+
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "construction_year",
+        "wall_r_value",
+        "roof_r_value",
+        "window_u_factor"
+      ],
+      "properties": {
+        "construction_year": {
+          "type": "integer",
+          "minimum": 1800,
+          "description": "Year the building was originally constructed."
+        },
+        "wall_r_value": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Nominal thermal resistance of the exterior wall assembly in h*ft^2*F/Btu."
+        },
+        "roof_r_value": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Nominal thermal resistance of the roof assembly in h*ft^2*F/Btu."
+        },
+        "window_u_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Window thermal transmittance in Btu/(h*ft^2*F)."
+        }
+      }
+    },
+
+    "climate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "city",
+        "state",
+        "climate_zone"
+      ],
+      "properties": {
+        "city": {
+          "type": "string",
+          "description": "City used to identify the building location."
+        },
+        "state": {
+          "type": "string",
+          "description": "State or equivalent regional designation."
+        },
+        "climate_zone": {
+          "type": "string",
+          "description": "Climate-zone identifier used by the simulator."
+        }
+      }
+    },
+
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lighting_power_density_w_sqft",
+        "hours_per_day"
+      ],
+      "properties": {
+        "lighting_power_density_w_sqft": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Installed lighting power per unit floor area in W/ft^2."
+        },
+        "hours_per_day": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Typical lighting operating hours per day."
+        }
+      }
+    },
+
+    "hvac": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_type",
+        "heating_setpoint_f",
+        "cooling_setpoint_f"
+      ],
+      "properties": {
+        "system_type": {
+          "type": "string",
+          "description": "General HVAC system classification."
+        },
+        "heating_setpoint_f": {
+          "type": "number",
+          "description": "Occupied heating thermostat setpoint in degrees Fahrenheit."
+        },
+        "cooling_setpoint_f": {
+          "type": "number",
+          "description": "Occupied cooling thermostat setpoint in degrees Fahrenheit."
+        }
+      }
+    },
+
+    "equipment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equipment_power_density_w_sqft",
+        "hours_per_day"
+      ],
+      "properties": {
+        "equipment_power_density_w_sqft": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Plug and equipment power per unit floor area in W/ft^2."
+        },
+        "hours_per_day": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Typical equipment operating hours per day."
+        }
+      }
+    }
+  }
+}

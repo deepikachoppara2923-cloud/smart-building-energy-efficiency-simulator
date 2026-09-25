@@ -1,0 +1,51 @@
+{
+  "building_id": "BLDG-001",
+  "building_type": "small_office",
+
+  "geometry": {
+    "floor_area_sqft": 5000,
+    "building_length_ft": 100,
+    "building_width_ft": 50,
+    "number_of_floors": 1
+  },
+
+  "occupancy": {
+    "maximum_occupants": 30,
+    "typical_occupants": 25
+  },
+
+  "operating_schedule": {
+    "days_per_week": 5,
+    "start_time": "08:00",
+    "end_time": "17:00"
+  },
+
+  "envelope": {
+    "construction_year": 2010,
+    "wall_r_value": 13,
+    "roof_r_value": 30,
+    "window_u_factor": 0.35
+  },
+
+  "climate": {
+    "city": "Indianapolis",
+    "state": "Indiana",
+    "climate_zone": "5A"
+  },
+
+  "lighting": {
+    "lighting_power_density_w_sqft": 0.9,
+    "hours_per_day": 9
+  },
+
+  "hvac": {
+    "system_type": "packaged_rooftop",
+    "heating_setpoint_f": 68,
+    "cooling_setpoint_f": 75
+  },
+
+  "equipment": {
+    "equipment_power_density_w_sqft": 0.75,
+    "hours_per_day": 9
+  }
+}
