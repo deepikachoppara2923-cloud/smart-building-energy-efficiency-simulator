@@ -45,6 +45,8 @@ The top-level sections remain: building identification, geometry, occupancy, ope
 | `operating_schedule.start_time` | Start time, local 24-hour clock | HH:MM | `08:00` |
 | `operating_schedule.end_time` | End time, local 24-hour clock | HH:MM | `17:00` |
 
+**Operating time convention (proposed for review):** An end time later than the start time denotes same-day operation; an earlier end time denotes overnight operation ending the next day. Equal start and end times denote 24-hour operation on each operating day, not zero hours. `days_per_week` counts operating days by their start day. These conventions do not generate hourly profiles or resolve holiday/daylight-saving behavior.
+
 ### Envelope and construction
 
 | Field | Description | Unit | Example |
@@ -75,8 +77,9 @@ The top-level sections remain: building identification, geometry, occupancy, ope
 | `climate.heating_degree_day_base_c` | Heating degree-day base temperature | °C | `null` |
 | `climate.cooling_degree_days_c_days` | Cooling degree days | °C·day | `null` |
 | `climate.cooling_degree_day_base_c` | Cooling degree-day base temperature | °C | `null` |
+| `climate.degree_day_reference_period` | Shared weather/reference period (e.g. 1991–2020 or 2025); nonblank text required when either degree-day value is supplied | — | `null` |
 
-Degree-day values require a specified base temperature and weather/reference period before calculation use. Weather file formats, source hierarchy, and climate-zone definitions await methodology review.
+Degree-day values require a specified base temperature and weather/reference period. Both values, when supplied, must refer to the same period; the period is descriptive text, not a verified weather dataset. Weather file formats, source hierarchy, and climate-zone definitions await methodology review.
 
 ### Lighting and hourly schedules
 
@@ -171,7 +174,7 @@ python app/utils/scenario_validation.py data/building_assumptions/example_buildi
 python -m pytest tests/test_building_scenario_validation.py -q
 ```
 
-The schema also checks building type, residential bedroom count, hourly array length and range, holiday presence, equipment method exclusivity, and nonnegative standby and load-factor bounds. The Python validator rejects contradictory lighting controls.
+The schema also checks building type, residential bedroom count, hourly array length and range, holiday presence, equipment method exclusivity, and nonnegative standby and load-factor bounds. The Python validator rejects contradictory lighting controls and non-finite numeric values throughout the input. Whole-valued floating-point occupancy counts are checked consistently with integers. The schema requires a nonblank reference period when either degree-day value is supplied.
 
 ## Scenario independence and future work
 
