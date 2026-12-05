@@ -116,7 +116,7 @@
         "end_time": {
           "type": "string",
           "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-          "description": "Typical daily operating end time in HH:MM 24-hour format."
+          "description": "Typical daily operating end time in HH:MM 24-hour format. Earlier than start means overnight; equal means 24-hour operation on an operating day."
         }
       }
     },
@@ -273,8 +273,54 @@
             "null"
           ],
           "description": "Cooling degree-day base temperature in °C."
+        },
+        "degree_day_reference_period": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S",
+          "description": "Shared weather/reference period for supplied heating and cooling degree days, e.g. 1991–2020 or 2025; null when unknown."
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "heating_degree_days_c_days"
+                ],
+                "properties": {
+                  "heating_degree_days_c_days": {
+                    "type": "number"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "cooling_degree_days_c_days"
+                ],
+                "properties": {
+                  "cooling_degree_days_c_days": {
+                    "type": "number"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "degree_day_reference_period"
+            ],
+            "properties": {
+              "degree_day_reference_period": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
     },
     "lighting": {
       "type": "object",

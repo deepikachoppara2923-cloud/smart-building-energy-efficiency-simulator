@@ -1,5 +1,6 @@
 """Regression tests for Task 2 schema and non-calculation validation."""
 import copy
+import pytest
 import json
 import sys
 from pathlib import Path
@@ -138,4 +139,52 @@ def test_residential_appliances_and_bedrooms():
 def test_rejects_conflicting_lighting_controls():
     case = copy.deepcopy(EXAMPLE)
     case['lighting']['controls'] = ['none', 'daylight_dimming']
+    assert validate_scenario(case)
+
+
+@pytest.mark.parametrize('typical,maximum', [(40.0,30),(40,30.0),(40.0,30.0)])
+def test_rejects_float_occupancy_above_maximum(typical, maximum):
+    case = copy.deepcopy(EXAMPLE)
+    case['occupancy'].update(typical_occupants=typical, maximum_occupants=maximum)
+    assert any('cannot exceed' in error for error in validate_scenario(case))
+
+
+def test_accepts_whole_float_occupancy():
+    case = copy.deepcopy(EXAMPLE)
+    case['occupancy'].update(typical_occupants=25.0, maximum_occupants=30.0)
+    assert validate_scenario(case) == []
+
+
+@pytest.mark.parametrize('value', [float('nan'), float('inf'), float('-inf')])
+@pytest.mark.parametrize('nested', [False, True])
+def test_rejects_nonfinite_values(value, nested):
+    case = copy.deepcopy(EXAMPLE)
+    if nested:
+        case['lighting']['schedule']['weekday'][0] = value
+    else:
+        case['geometry']['floor_area_m2'] = value
+    assert any('must be finite' in error for error in validate_scenario(case))
+
+
+@pytest.mark.parametrize('season', ['heating', 'cooling'])
+@pytest.mark.parametrize('period', [None, '', '   ', '1991–2020'])
+def test_degree_day_reference_period(season, period):
+    case = copy.deepcopy(EXAMPLE)
+    case['climate'][f'{season}_degree_days_c_days'] = 1000
+    case['climate'][f'{season}_degree_day_base_c'] = 18
+    case['climate']['degree_day_reference_period'] = period
+    assert bool(validate_scenario(case)) == (period != '1991–2020')
+
+
+@pytest.mark.parametrize('start,end', [('08:00','17:00'),('22:00','06:00'),('08:00','08:00')])
+def test_supported_operating_time_conventions(start, end):
+    case = copy.deepcopy(EXAMPLE)
+    case['operating_schedule'].update(start_time=start, end_time=end)
+    assert validate_scenario(case) == []
+
+
+@pytest.mark.parametrize('end', ['24:00','08:60','8:00'])
+def test_invalid_operating_time(end):
+    case = copy.deepcopy(EXAMPLE)
+    case['operating_schedule']['end_time'] = end
     assert validate_scenario(case)
