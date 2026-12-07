@@ -1,6 +1,7 @@
 """Input-only JSON Schema and cross-field validation. No energy calculations."""
 from __future__ import annotations
 import json
+import math
 import sys
 from pathlib import Path
 from jsonschema import Draft202012Validator
@@ -9,8 +10,26 @@ SCHEMA_PATH = Path(__file__).resolve().parents[2] / 'data' / 'building_assumptio
 MIN_SETPOINT_GAP_C = 1.5  # Provisional reviewer-suggested validation threshold
 
 
+def _nonfinite_errors(value, path='root'):
+    if isinstance(value, float) and not math.isfinite(value):
+        yield f'{path}: numeric value must be finite'
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield from _nonfinite_errors(item, f'{path}.{key}')
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _nonfinite_errors(item, f'{path}.{index}')
+
+
+def _reject_constant(value):
+    raise ValueError(f'Non-standard JSON numeric constant: {value}')
+
+
 def validate_scenario(scenario: dict, schema: dict | None = None) -> list[str]:
     """Return readable validation errors; empty list means valid input structure."""
+    finite_errors = list(_nonfinite_errors(scenario))
+    if finite_errors:
+        return sorted(finite_errors)
     if schema is None:
         schema = json.loads(SCHEMA_PATH.read_text(encoding='utf-8'))
     Draft202012Validator.check_schema(schema)
@@ -32,7 +51,9 @@ def validate_scenario(scenario: dict, schema: dict | None = None) -> list[str]:
     occ = scenario.get('occupancy')
     if isinstance(occ, dict):
         typical, maximum = occ.get('typical_occupants'), occ.get('maximum_occupants')
-        if (type(typical) is int and type(maximum) is int and typical > maximum):
+        if (Draft202012Validator.TYPE_CHECKER.is_type(typical, "integer")
+                and Draft202012Validator.TYPE_CHECKER.is_type(maximum, "integer")
+                and typical > maximum):
             errors.append('occupancy.typical_occupants: cannot exceed maximum_occupants')
     climate = scenario.get('climate')
     if isinstance(climate, dict):
@@ -55,7 +76,12 @@ def main() -> int:
     if len(sys.argv) != 2:
         print('Usage: python app/utils/scenario_validation.py PATH_TO_SCENARIO_JSON', file=sys.stderr)
         return 2
-    scenario = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
+    try:
+        scenario = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'),
+                              parse_constant=_reject_constant)
+    except (OSError, ValueError) as exc:
+        print(f'INVALID: {exc}', file=sys.stderr)
+        return 1
     errors = validate_scenario(scenario)
     if errors:
         for error in errors:

@@ -38,7 +38,8 @@
     "heating_degree_days_c_days": null,
     "heating_degree_day_base_c": null,
     "cooling_degree_days_c_days": null,
-    "cooling_degree_day_base_c": null
+    "cooling_degree_day_base_c": null,
+    "degree_day_reference_period": null
   },
   "lighting": {
     "lighting_power_density_w_m2": 8.611,
